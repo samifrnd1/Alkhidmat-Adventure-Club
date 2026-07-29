@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alkhidmat Adventure Club – Cloud Dashboard</title>
+
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0b1a2e;
+            --primary-light: #1a3352;
+            --secondary: #f5a623;
+            --secondary-dark: #d4891a;
+            --accent: #2ecc71;
+            --accent-dark: #27ae60;
+            --danger: #e74c3c;
+            --danger-dark: #c0392b;
+            --text-light: #f0f4f8;
+            --text-muted: #a0b4c8;
+            --card-bg: rgba(255, 255, 255, 0.06);
+            --card-border: rgba(255, 255, 255, 0.10);
+            --shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            --radius: 20px;
+            --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--primary);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .glass {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+        }
+
+        /* HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 14px 0;
+            background: rgba(11, 26, 46, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            letter-spacing: -0.5px;
+        }
+        .logo i {
+            color: var(--secondary);
+            font-size: 1.8rem;
+        }
+        .logo span {
+            color: var(--text-light);
+        }
+        .logo small {
+            font-size: 0.7rem;
+            opacity: 0.6;
+            font-weight: 400;
+            display: block;
+            margin-top: -2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-actions .badge-admin {
+            background: var(--secondary);
+            color: var(--primary);
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .header-actions .badge-admin.hidden {
+            display: none;
+        }
+        .header-actions .sync-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            opacity: 0.6;
+            color: var(--text-muted);
+        }
+        .header-actions .sync-status .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: inline-block;
+            animation: pulse 2s infinite;
+        }
+        .header-actions .sync-status .dot.offline {
+            background: var(--danger);
+            animation: none;
+        }
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.4;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* HERO */
+        .hero-section {
+            margin-top: 80px;
+            position: relative;
+            height: 75vh;
+            min-height: 460px;
+            overflow: hidden;
+            border-radius: 0 0 40px 40px;
+            box-shadow: var(--shadow);
+        }
+        .hero-section .swiper {
+            width: 100%;
+            height: 100%;
+        }
+        .hero-section .swiper-slide {
+            position: relative;
+            background: var(--primary);
+        }
+        .hero-section .swiper-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .hero-section .swiper-slide .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(11, 26, 46, 0.30) 0%, rgba(11, 26, 46, 0.78) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+        }
+        .hero-section .swiper-slide .overlay h1 {
+            font-size: clamp(2rem, 6vw, 4.2rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+        }
+        .hero-section .swiper-slide .overlay h1 .highlight {
+            color: var(--secondary);
+        }
+        .hero-section .swiper-slide .overlay p {
+            font-size: clamp(0.95rem, 1.4vw, 1.35rem);
+            opacity: 0.85;
+            margin-top: 12px;
+            max-width: 600px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.4);
+        }
+        .hero-section .swiper-pagination-bullet {
+            background: var(--text-light);
+            opacity: 0.5;
+        }
+        .hero-section .swiper-pagination-bullet-active {
+            background: var(--secondary);
+            opacity: 1;
+        }
+        .hero-section .swiper-button-next,
+        .hero-section .swiper-button-prev {
+            color: var(--text-light);
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(6px);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+        }
+        .hero-section .swiper-button-next::after,
+        .hero-section .swiper-button-prev::after {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .hero-logos {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+        }
+        .hero-logos img {
+            max-height: 80px;
+            max-width: 200px;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+            pointer-events: auto;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+        }
+        .hero-logos .logo-left {
+            align-self: flex-start;
+            margin-top: 20px;
+        }
+        .hero-logos .logo-right {
+            align-self: flex-end;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) {
+            .hero-logos img {
+                max-height: 50px;
+                max-width: 120px;
+            }
+        }
+
+        /* SECTION */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 48px 0 28px;
+        }
+        .section-header h2 {
+            font-size: clamp(1.6rem, 3vw, 2.6rem);
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        .section-header h2 i {
+            color: var(--secondary);
+            margin-right: 10px;
+        }
+        .section-header .sub {
+            opacity: 0.6;
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        /* FILTER */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+        .filter-btn {
+            padding: 12px 32px;
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 60px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .filter-btn i {
+            font-size: 1.1rem;
+        }
+        .filter-btn:hover {
+            border-color: var(--secondary);
+            color: var(--text-light);
+            background: rgba(245, 166, 35, 0.08);
+        }
+        .filter-btn.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--primary);
+            box-shadow: 0 8px 24px rgba(245, 166, 35, 0.30);
+        }
+        .filter-btn.admin-only {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .filter-btn.admin-only:hover {
+            background: rgba(46, 204, 113, 0.12);
+        }
+        .filter-btn.admin-only.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--primary);
+            box-shadow: 0 8px 24px rgba(46, 204, 113, 0.30);
+        }
+
+        /* ACTIVITY GRID */
+        .activity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 28px;
+            margin-bottom: 60px;
+        }
+
+        .activity-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: var(--transition);
+            cursor: pointer;
+            position: relative;
+        }
+        .activity-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(245, 166, 35, 0.3);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.6);
+        }
+        .activity-card .card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+            background: var(--primary-light);
+        }
+        .activity-card .card-body {
+            padding: 20px 22px 24px;
+        }
+        .activity-card .card-body .card-tag {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 12px;
+            border-radius: 40px;
+            background: var(--secondary);
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .activity-card .card-body .card-tag.upcoming {
+            background: var(--accent);
+        }
+        .activity-card .card-body h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+        .activity-card .card-body .card-date {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .activity-card .card-body .card-slogan {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 10px;
+            font-style: italic;
+            border-left: 3px solid var(--secondary);
+            padding-left: 12px;
+        }
+        .activity-card .admin-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: var(--text-muted);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: none;
+        }
+        .activity-card .admin-badge.show {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .activity-card .admin-badge i {
+            font-size: 0.7rem;
+        }
+
+        /* DETAIL MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-box {
+            background: var(--primary);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            max-width: 900px;
+            width: 100%;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 32px 36px 40px;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+        .modal-box .close-modal {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: var(--text-light);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .modal-box .close-modal:hover {
+            background: var(--danger);
+        }
+        .modal-box .modal-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .modal-box .modal-sub {
+            opacity: 0.5;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .modal-box .modal-sub .tag {
+            background: var(--secondary);
+            color: var(--primary);
+            padding: 2px 14px;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .modal-box .modal-sub .tag.upcoming {
+            background: var(--accent);
+        }
+        .modal-box .modal-detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 28px;
+            margin: 18px 0 22px;
+        }
+        .modal-box .modal-detail-grid .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .modal-box .modal-detail-grid .detail-item .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.4;
+            font-weight: 600;
+        }
+        .modal-box .modal-detail-grid .detail-item .value {
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        .modal-box .modal-detail-grid .detail-item .value i {
+            margin-right: 6px;
+            opacity: 0.6;
+            width: 18px;
+        }
+        .modal-box .modal-desc {
+            margin: 16px 0 22px;
+            line-height: 1.7;
+            opacity: 0.85;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 12px;
+            border-left: 4px solid var(--secondary);
+        }
+        .modal-box .modal-desc strong {
+            color: var(--secondary);
+        }
+        .modal-slider-wrap {
+            margin: 12px 0 8px;
+            border-radius: 14px;
+            overflow: hidden;
+            position: relative;
+        }
+        .modal-slider-wrap .swiper {
+            width: 100%;
+            height: 300px;
+        }
+        .modal-slider-wrap .swiper-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .modal-slider-wrap .swiper-button-next,
+        .modal-slider-wrap .swiper-button-prev {
+            color: var(--text-light);
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+        }
+        .modal-slider-wrap .swiper-button-next::after,
+        .modal-slider-wrap .swiper-button-prev::after {
+            font-size: 0.9rem;
+        }
+
+        /* ADMIN PANEL */
+        .admin-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            margin: 0 0 40px;
+            display: none;
+        }
+        .admin-panel.open {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .admin-panel h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .admin-panel h3 i {
+            color: var(--accent);
+            margin-right: 10px;
+        }
+        .admin-panel .admin-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .admin-panel .admin-form .full {
+            grid-column: 1 / -1;
+        }
+        .admin-panel .admin-form label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.5;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .admin-panel .admin-form input,
+        .admin-panel .admin-form textarea,
+        .admin-panel .admin-form select {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: var(--font);
+        }
+        .admin-panel .admin-form input:focus,
+        .admin-panel .admin-form textarea:focus,
+        .admin-panel .admin-form select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .admin-panel .admin-form textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+        .admin-panel .admin-form .btn-submit {
+            padding: 14px 32px;
+            background: var(--secondary);
+            border: none;
+            border-radius: 60px;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        .admin-panel .admin-form .btn-submit:hover {
+            background: var(--secondary-dark);
+            transform: scale(1.02);
+        }
+        .admin-panel .admin-form .btn-submit.danger {
+            background: var(--danger);
+        }
+        .admin-panel .admin-form .btn-submit.danger:hover {
+            background: var(--danger-dark);
+        }
+        .admin-panel .admin-form .btn-submit.accent {
+            background: var(--accent);
+        }
+        .admin-panel .admin-form .btn-submit.accent:hover {
+            background: var(--accent-dark);
+        }
+
+        .admin-panel .admin-list {
+            margin-top: 24px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .admin-panel .admin-list .admin-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .admin-panel .admin-list .admin-list-item .info {
+            display: flex;
+            flex-direction: column;
+        }
+        .admin-panel .admin-list .admin-list-item .info .name {
+            font-weight: 600;
+        }
+        .admin-panel .admin-list .admin-list-item .info .date {
+            font-size: 0.75rem;
+            opacity: 0.4;
+        }
+        .admin-panel .admin-list .admin-list-item .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .admin-panel .admin-list .admin-list-item .actions button {
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            color: var(--text-light);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.8rem;
+        }
+        .admin-panel .admin-list .admin-list-item .actions button:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+        .admin-panel .admin-list .admin-list-item .actions button.del:hover {
+            background: var(--danger);
+        }
+
+        .admin-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 20px 0 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            align-items: center;
+        }
+        .admin-tools .logo-upload-item {
+            flex: 1;
+            min-width: 150px;
+        }
+        .admin-tools .logo-upload-item label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            opacity: 0.5;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .admin-tools .logo-upload-item input[type="file"] {
+            width: 100%;
+            padding: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed var(--card-border);
+            border-radius: 10px;
+            color: var(--text-light);
+            cursor: pointer;
+        }
+        .admin-tools .logo-upload-item .logo-preview {
+            margin-top: 6px;
+            max-height: 50px;
+            max-width: 100%;
+            object-fit: contain;
+            background: transparent;
+        }
+        .admin-tools .json-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .admin-tools .json-actions button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 40px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-tools .json-actions button:hover {
+            background: var(--secondary);
+            color: var(--primary);
+        }
+        .admin-tools .json-actions .import-btn {
+            background: rgba(46, 204, 113, 0.2);
+            color: var(--accent);
+        }
+        .admin-tools .json-actions .import-btn:hover {
+            background: var(--accent);
+            color: var(--primary);
+        }
+
+        /* BOTTOM ADMIN BUTTON */
+        .bottom-admin {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+        }
+        .bottom-admin .admin-toggle-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: var(--primary);
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 8px 28px rgba(245, 166, 35, 0.35);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .bottom-admin .admin-toggle-btn:hover {
+            transform: scale(1.08);
+            background: var(--secondary-dark);
+        }
+        .bottom-admin .admin-toggle-btn.active {
+            background: var(--accent);
+            box-shadow: 0 8px 28px rgba(46, 204, 113, 0.35);
+        }
+
+        /* FOOTER */
+        .footer {
+            margin-top: 40px;
+            padding: 32px 0 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            text-align: center;
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+        .footer strong {
+            color: var(--secondary);
+            opacity: 1;
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            z-index: 9999;
+            background: var(--primary);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 16px 24px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+            transform: translateY(120px);
+            opacity: 0;
+            transition: 0.4s ease;
+            max-width: 400px;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast .toast-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .toast .toast-title i {
+            margin-right: 8px;
+        }
+        .toast .toast-msg {
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+        .toast.success .toast-title {
+            color: var(--accent);
+        }
+        .toast.error .toast-title {
+            color: var(--danger);
+        }
+        .toast.info .toast-title {
+            color: var(--secondary);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .hero-section {
+                height: 50vh;
+                min-height: 320px;
+                border-radius: 0 0 24px 24px;
+            }
+            .hero-section .swiper-slide .overlay h1 {
+                font-size: 1.8rem;
+            }
+            .modal-box {
+                padding: 20px;
+            }
+            .modal-box .modal-detail-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .admin-panel .admin-form {
+                grid-template-columns: 1fr;
+            }
+            .admin-panel .admin-form .full {
+                grid-column: 1;
+            }
+            .filter-bar {
+                gap: 8px;
+            }
+            .filter-btn {
+                padding: 10px 20px;
+                font-size: 0.8rem;
+            }
+            .activity-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+            .header .logo {
+                font-size: 1rem;
+            }
+            .header .logo i {
+                font-size: 1.4rem;
+            }
+            .modal-slider-wrap .swiper {
+                height: 200px;
+            }
+            .bottom-admin {
+                bottom: 16px;
+                right: 16px;
+            }
+            .bottom-admin .admin-toggle-btn {
+                width: 48px;
+                height: 48px;
+                font-size: 1.4rem;
+            }
+            .hero-logos img {
+                max-height: 40px;
+                max-width: 80px;
+            }
+            .admin-tools {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .activity-grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 0 14px;
+            }
+            .hero-section {
+                height: 40vh;
+                min-height: 260px;
+            }
+            .section-header h2 {
+                font-size: 1.4rem;
+            }
+            .modal-box .modal-title {
+                font-size: 1.4rem;
+            }
+            .modal-box {
+                padding: 16px;
+                max-height: 96vh;
+            }
+            .header-actions .badge-admin {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-mountain"></i>
+                <div>
+                    Alkhidmat Adventure Club
+                    <small>Cloud Dashboard</small>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="badge-admin hidden" id="adminBadge"><i class="fas fa-shield-alt"></i> Admin</span>
+                <span class="sync-status"><span class="dot" id="syncDot"></span> <span id="syncLabel">Synced</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero-section">
+        <div class="swiper heroSwiper">
+            <div class="swiper-wrapper" id="heroWrapper"></div>
+            <div class="swiper-pagination"></div>
+            <div class="swiper-button-next"></div>
+            <div class="swiper-button-prev"></div>
+        </div>
+        <div class="hero-logos" id="heroLogos">
+            <img class="logo-left" id="logoLeft" src="" alt="Left Logo" style="display:none;" />
+            <img class="logo-right" id="logoRight" src="" alt="Right Logo" style="display:none;" />
+        </div>
+    </section>
+
+    <!-- MAIN -->
+    <main class="container">
+        <div class="section-header">
+            <h2><i class="fas fa-calendar-alt"></i> Activities</h2>
+            <span class="sub" id="activityCount">0 activities</span>
+        </div>
+        <div class="filter-bar" id="filterBar">
+            <button class="filter-btn active" data-filter="all"><i class="fas fa-th-list"></i> All</button>
+            <button class="filter-btn" data-filter="upload"><i class="fas fa-upload"></i> Upload Activity</button>
+            <button class="filter-btn" data-filter="upcoming"><i class="fas fa-clock"></i> Upcoming</button>
+            <button class="filter-btn admin-only" id="manageBtn" style="display:none;"><i class="fas fa-edit"></i> Manage</button>
+        </div>
+
+        <div class="activity-grid" id="activityGrid"></div>
+
+        <!-- ADMIN PANEL -->
+        <div class="admin-panel" id="adminPanel">
+            <h3><i class="fas fa-shield-alt"></i> Admin — Manage Activities & Logos</h3>
+
+            <div class="admin-tools">
+                <div class="logo-upload-item">
+                    <label>Left Logo (PNG, transparent)</label>
+                    <input type="file" id="logoLeftInput" accept="image/*" />
+                    <img id="logoLeftPreview" class="logo-preview" src="" alt="Preview" style="display:none;" />
+                </div>
+                <div class="logo-upload-item">
+                    <label>Right Logo (PNG, transparent)</label>
+                    <input type="file" id="logoRightInput" accept="image/*" />
+                    <img id="logoRightPreview" class="logo-preview" src="" alt="Preview" style="display:none;" />
+                </div>
+                <div class="json-actions">
+                    <button onclick="exportJSON()"><i class="fas fa-download"></i> Export JSON</button>
+                    <button class="import-btn" onclick="document.getElementById('importInput').click()"><i class="fas fa-upload"></i> Import JSON</button>
+                    <input type="file" id="importInput" accept=".json" style="display:none;" onchange="importJSON(event)" />
+                </div>
+            </div>
+
+            <form class="admin-form" id="adminForm">
+                <div class="full">
+                    <label>Activity Name *</label>
+                    <input type="text" id="afName" placeholder="e.g. K2 Base Camp Trek" required />
+                </div>
+                <div>
+                    <label>Date *</label>
+                    <input type="date" id="afDate" required />
+                </div>
+                <div>
+                    <label>Type *</label>
+                    <select id="afType">
+                        <option value="upload">Upload (Past)</option>
+                        <option value="upcoming">Upcoming</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Slogan</label>
+                    <input type="text" id="afSlogan" placeholder="e.g. Conquer the peaks" />
+                </div>
+                <div>
+                    <label>Venue *</label>
+                    <input type="text" id="afVenue" placeholder="e.g. K2 Base Camp" required />
+                </div>
+                <div>
+                    <label>Purpose</label>
+                    <input type="text" id="afPurpose" placeholder="e.g. Promote adventure tourism" />
+                </div>
+                <div class="full">
+                    <label>Description *</label>
+                    <textarea id="afDesc" placeholder="Detailed description..." required></textarea>
+                </div>
+                <div class="full">
+                    <label>Image URLs (one per line, at least 5)</label>
+                    <textarea id="afImages" placeholder="https://picsum.photos/seed/1/800/600&#10;https://picsum.photos/seed/2/800/600" rows="3"></textarea>
+                </div>
+                <div class="full" style="display:flex;gap:12px;flex-wrap:wrap;">
+                    <button type="submit" class="btn-submit"><i class="fas fa-save"></i> Save Activity</button>
+                    <button type="button" class="btn-submit danger" id="afDeleteBtn" style="display:none;"><i class="fas fa-trash"></i> Delete</button>
+                    <button type="button" class="btn-submit" id="afCancelBtn" style="background:rgba(255,255,255,0.08);color:var(--text-light);">Cancel</button>
+                </div>
+                <input type="hidden" id="afEditId" value="" />
+            </form>
+            <div class="admin-list" id="adminList"></div>
+        </div>
+    </main>
+
+    <!-- DETAIL MODAL -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-box">
+            <button class="close-modal" id="modalCloseBtn"><i class="fas fa-times"></i></button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+        <div class="toast-title"><i class="fas fa-check-circle"></i> Success</div>
+        <div class="toast-msg">Operation completed.</div>
+    </div>
+
+    <!-- BOTTOM ADMIN BUTTON -->
+    <div class="bottom-admin">
+        <button class="admin-toggle-btn" id="adminToggleBtn" title="Admin Panel"><i class="fas fa-user-cog"></i></button>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 <strong>Alkhidmat Adventure Club</strong> — Powered by Firebase Realtime Database</p>
+        </div>
+    </footer>
+
+    <!-- ===== FIREBASE SDK ===== -->
+    <script type="module">
+        // Import the functions you need from the SDKs
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, onValue, get, child } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // TODO: Replace with your own Firebase project config
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+            projectId: "YOUR_PROJECT",
+            storageBucket: "YOUR_PROJECT.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const dataRef = ref(db, 'alkhidmat/data');
+
+        // Export Firebase functions to global scope
+        window.__firebase = { db, dataRef, set, onValue, get, child, ref };
+
+        // Notify that Firebase is ready
+        document.dispatchEvent(new Event('firebaseReady'));
+    </script>
+
+    <!-- ===== MAIN APP ===== -->
+    <script>
+        // Wait for Firebase to be ready
+        document.addEventListener('firebaseReady', function() {
+            // Now we can safely use Firebase
+            console.log('Firebase ready');
+            initApp();
+        });
+
+        // Fallback if Firebase takes too long
+        setTimeout(() => {
+            if (!window.__firebase) {
+                console.warn('Firebase not loaded, using localStorage fallback');
+                // Provide mock functions
+                window.__firebase = {
+                    db: null,
+                    dataRef: null,
+                    set: (ref, data) => { console.log('Fake set', data);
+                        saveLocal(); },
+                    onValue: (ref, cb) => { cb({ exists: () => false, val: () => null }); },
+                    get: (ref) => Promise.resolve({ exists: () => false, val: () => null }),
+                    child: (ref, path) => ref,
+                    ref: () => null
+                };
+                initApp();
+            }
+        }, 5000);
+
+        function initApp() {
+            // =====================================================================
+            //  DATA HELPERS
+            // =====================================================================
+
+            const imagesFor = (base, count = 6) => {
+                const urls = [];
+                for (let i = 0; i < count; i++) {
+                    urls.push(`https://picsum.photos/seed/${base}_${i}/800/600`);
+                }
+                return urls;
+            };
+
+            function getDefaultActivities() {
+                // Full list as defined earlier – same as before
+                return [
+                    { id: 'act1', name: 'Umrah Pilgrims Reception Ceremony', date: '2023-04-19', type: 'upload',
+                        slogan: 'Honoring the pilgrims',
+                        purpose: 'Extend goodwill, hospitality, and awareness of Alkhidmat’s mission.',
+                        venue: 'Alkhidmat Head Office',
+                        description: 'A reception and iftar dinner were arranged to honor Umrah pilgrims.',
+                        images: imagesFor('umrah', 6) },
+                    { id: 'act2', name: 'One-Day Recreational Tour for Girls', date: '2023-06-02', type: 'upload',
+                        slogan: 'Empower women through adventure',
+                        purpose: 'Empower women through adventure and teamwork, fostering confidence and leadership.',
+                        venue: 'Mushkpuri Top',
+                        description: 'A one-day recreational tour for girls to Mushkpuri Top.',
+                        images: imagesFor('girls_tour', 6) },
+                    { id: 'act3', name: 'One-Day Recreational Tour for Boys', date: '2023-06-04', type: 'upload',
+                        slogan: 'Teamwork & environmental awareness',
+                        purpose: 'Encourage environmental awareness, teamwork, and healthy outdoor engagement.',
+                        venue: 'Mushkpuri Top',
+                        description: '22 participants joined the recreational tour to Mushkpuri Top.',
+                        images: imagesFor('boys_tour', 6) },
+                    { id: 'act4', name: 'Support for Thall Jeep Rally', date: '2023-11-07', type: 'upload',
+                        slogan: 'Safe adventure, strong tourism',
+                        purpose: 'Promote safe adventure and support tourism initiatives.', venue: 'Thall Desert, Multan',
+                        description: 'Alkhidmat Adventure Club supported the Thall Jeep Rally.',
+                        images: imagesFor('thall_rally', 6) },
+                    { id: 'act5', name: 'World Cultural Heritage Day at Harappa', date: '2023-11-04', type: 'upload',
+                        slogan: 'Preserve our heritage',
+                        purpose: 'Create awareness about heritage preservation and cultural volunteerism.',
+                        venue: 'Harappa',
+                        description: 'A special event at Harappa to celebrate World Cultural Heritage Day.',
+                        images: imagesFor('harappa', 6) },
+                    { id: 'act6', name: 'All Pakistan Tourist Gala', date: '2024-01-07', type: 'upload',
+                        slogan: 'Tourism for all',
+                        purpose: 'Engage youth in responsible tourism and volunteerism.', venue: 'Chand Bagh School',
+                        description: 'The All Pakistan Tourist Gala brought together youth to promote responsible tourism.',
+                        images: imagesFor('gala', 6) },
+                    { id: 'act7', name: 'Road Safety Seminar', date: '2024-01-31', type: 'upload',
+                        slogan: 'Ride safe, arrive safe',
+                        purpose: 'Raise awareness on road safety and responsible travel among young bikers.',
+                        venue: 'Lahore',
+                        description: 'A collaborative seminar with City Traffic Police, Rescue 1122, and Motorway Police.',
+                        images: imagesFor('road_safety', 6) },
+                    { id: 'act8', name: 'Participation in Gaza Bazaar', date: '2024-01-20', type: 'upload',
+                        slogan: 'Solidarity with Gaza',
+                        purpose: 'Express solidarity with Gaza and promote humanitarian support.',
+                        venue: 'DHA Marquee, Lahore',
+                        description: 'Alkhidmat Adventure Club participated in the Gaza Bazaar.',
+                        images: imagesFor('gaza_bazaar', 6) },
+                    { id: 'act9', name: 'Support for Cholistan Rally', date: '2024-02-20', type: 'upload',
+                        slogan: 'Desert adventure & tourism',
+                        purpose: 'Strengthen Alkhidmat’s image and support local tourism.',
+                        venue: 'Cholistan Desert',
+                        description: 'Supported the Cholistan Rally to promote desert tourism.',
+                        images: imagesFor('cholistan', 6) },
+                    { id: 'act10', name: 'Anti-Drug Awareness Ride', date: '2024-03-02', type: 'upload',
+                        slogan: 'Ride for a drug-free life',
+                        purpose: 'Advocate for a drug-free, active, and healthy lifestyle through adventure.',
+                        venue: 'Lahore',
+                        description: 'A motorcycle ride to spread awareness about the dangers of drugs.',
+                        images: imagesFor('anti_drug', 6) },
+                    { id: 'act11', name: 'Photography Training Workshop', date: '2024-03-19', type: 'upload',
+                        slogan: 'Capture the adventure',
+                        purpose: 'Develop youth creativity and media skills for adventure documentation.',
+                        venue: 'Alkhidmat Head Office',
+                        description: 'A photography workshop led by Gulraiz Ghouri.',
+                        images: imagesFor('photo_workshop', 6) },
+                    { id: 'act12', name: 'Chilam Joshi Festival – Kalash Valley', date: '2024-05-13', type: 'upload',
+                        slogan: 'Celebrate cultural diversity',
+                        purpose: 'Promote cultural exchange and environmental preservation.',
+                        venue: 'Kalash Valley',
+                        description: 'Participation in the Chilam Joshi Festival.',
+                        images: imagesFor('kalash', 6) },
+                    { id: 'act13', name: 'Motorcycle Ride in Saudi Arabia', date: '2024-09-19', type: 'upload',
+                        slogan: 'Cross-cultural bonds',
+                        purpose: 'Strengthen cross-cultural ties and promote Islamic heritage.',
+                        venue: 'Saudi Arabia',
+                        description: 'A motorcycle ride in Saudi Arabia.',
+                        images: imagesFor('saudi_ride', 6) },
+                    { id: 'act14', name: 'World Tourism Day Rally', date: '2024-10-07', type: 'upload',
+                        slogan: 'Celebrate tourism, stand with Palestine',
+                        purpose: 'Celebrate World Tourism Day and express solidarity with Palestine.',
+                        venue: 'Minar-e-Pakistan to Alkhidmat Head Office',
+                        description: 'A rally from Minar-e-Pakistan to Alkhidmat Head Office.',
+                        images: imagesFor('tourism_day', 6) },
+                    { id: 'act15', name: 'Support for Thall Jeep Rally (2024)', date: '2024-11-07', type: 'upload',
+                        slogan: 'Adventure safety & teamwork',
+                        purpose: 'Highlight adventure safety and teamwork.', venue: 'Thall Desert, Multan',
+                        description: 'Annual support for the Thall Jeep Rally.',
+                        images: imagesFor('thall_rally24', 6) },
+                    { id: 'act16', name: 'Welcoming the Turkish Biker', date: '2024-11-22', type: 'upload',
+                        slogan: 'International friendship',
+                        purpose: 'Promote international friendship and cross-cultural learning.',
+                        venue: 'Aiwan-e-Iqbal',
+                        description: 'A warm welcome to a Turkish biker.',
+                        images: imagesFor('turkish_biker', 6) },
+                    { id: 'act17', name: 'Jeep Rally from Lahore to Tehran', date: '2024-11-29', type: 'upload',
+                        slogan: 'Connecting cultures',
+                        purpose: 'Foster regional harmony and cultural connectivity.',
+                        venue: 'Lahore to Tehran',
+                        description: 'An adventurous jeep rally from Lahore to Tehran.',
+                        images: imagesFor('tehran_rally', 6) },
+                    { id: 'act18', name: 'Adventurous Meetup with Shehroz Kashif', date: '2024-12-25', type: 'upload',
+                        slogan: 'Lead through adventure',
+                        purpose: 'Motivate youth and promote adventure-based leadership.',
+                        venue: 'Alkhidmat Head Office',
+                        description: 'A meetup featuring Chief Guest Shehroz Kashif.',
+                        images: imagesFor('meetup_shehroz', 6) },
+                    { id: 'act19', name: 'Campfire Night', date: '2024-12-25', type: 'upload',
+                        slogan: 'Bonding under the stars',
+                        purpose: 'Build camaraderie and volunteer engagement.', venue: 'Badian Road',
+                        description: 'A memorable campfire night.',
+                        images: imagesFor('campfire', 6) },
+                    { id: 'act20', name: 'Meetup for Kashmir Day Planning', date: '2025-01-13', type: 'upload',
+                        slogan: 'Plan for unity',
+                        purpose: 'Prepare youth and bikers for upcoming national events.',
+                        venue: 'Alkhidmat Head Office',
+                        description: 'A planning meetup with 20 volunteers.',
+                        images: imagesFor('kashmir_plan', 6) },
+                    { id: 'act21', name: 'Adventure Bikers Meetup and Ride', date: '2025-02-03', type: 'upload',
+                        slogan: 'Stronger together',
+                        purpose: 'Strengthen biker community engagement for social impact.',
+                        venue: 'Buraq City, Kharian',
+                        description: 'A massive biker meetup with 300 volunteers.',
+                        images: imagesFor('bikers_meet', 6) },
+                    { id: 'act22', name: 'All Pakistan Bikers Kashmir Day Celebration', date: '2025-02-05',
+                        type: 'upload', slogan: 'Unity & patriotism',
+                        purpose: 'Demonstrate unity, patriotism, and adventure spirit.',
+                        venue: 'Samahni, Azad Kashmir',
+                        description: '1,500 bikers gathered to celebrate Kashmir Day.',
+                        images: imagesFor('kashmir_day', 6) },
+                    { id: 'act23', name: 'Grand Iftar Dinner & Adventure Village', date: '2025-03-23', type: 'upload',
+                        slogan: 'Inclusion through adventure',
+                        purpose: 'Foster inclusion, inspire youth volunteerism, and introduce adventure as a source of confidence.',
+                        venue: 'UMT, Lahore',
+                        description: 'A grand iftar dinner for 6,000 Ba-Himmat children.',
+                        images: imagesFor('iftar_village', 6) },
+                    { id: 'act24', name: 'Green Ride and Iftar for Adventurers', date: '2025-03-23', type: 'upload',
+                        slogan: 'Ride green, live green',
+                        purpose: 'Promote eco-consciousness, fellowship, and green lifestyle.',
+                        venue: 'Manga Nursery & Dera Yousaf Mangat',
+                        description: 'A green ride and iftar gathering with 70 volunteers.',
+                        images: imagesFor('green_ride', 6) },
+                    { id: 'act25', name: 'Gaza March Moto Rally', date: '2025-04-12', type: 'upload',
+                        slogan: 'Peace through adventure',
+                        purpose: 'Express solidarity with Palestine through an adventure-based peace rally.',
+                        venue: 'Lawrence Road to Mall Road',
+                        description: '400 bikers participated in the Gaza March Moto Rally.',
+                        images: imagesFor('gaza_march', 6) },
+                    { id: 'act26', name: 'Women Empowerment on Wheels', date: '2025-07-28', type: 'upload',
+                        slogan: 'Breaking barriers',
+                        purpose: 'Empower women through adventure and global recognition.',
+                        venue: 'Kromber Lake (14,000 ft)',
+                        description: 'Two Pakistani biker women reached Kromber Lake with Alkhidmat\'s support.',
+                        images: imagesFor('women_wheels', 6) },
+                    { id: 'act27', name: 'Bikers Get-Together at Manga Nursery', date: '2025-08-01', type: 'upload',
+                        slogan: 'Celebrate green initiatives',
+                        purpose: 'Celebrate Alkhidmat’s environmental initiatives through biker participation.',
+                        venue: 'Manga Nursery',
+                        description: '50 bikers gathered at Manga Nursery.',
+                        images: imagesFor('manga_nursery', 6) },
+                    { id: 'act28', name: 'Mera Brand Heavy Bike Rally', date: '2025-08-14', type: 'upload',
+                        slogan: 'Patriotic adventure',
+                        purpose: 'Celebrate Independence Day with patriotic adventure.',
+                        venue: 'Minar-e-Pakistan to Expo Center',
+                        description: '600 bikers participated in the Mera Brand Heavy Bike Rally.',
+                        images: imagesFor('independence_rally', 6) },
+                    { id: 'act29', name: 'K2 Base Camp & Gondogoro La Trek', date: '2025-08-31', type: 'upload',
+                        slogan: 'Conquer the peaks',
+                        purpose: 'Promote endurance, resilience, and Pakistan’s mountain heritage.',
+                        venue: 'K2 Base Camp (5,100m) & Gondogoro La (5,600m)',
+                        description: '14 trekkers including 4 AAC members successfully reached K2 Base Camp.',
+                        images: imagesFor('k2_trek', 6) },
+                    { id: 'act30', name: 'Flood Relief Operations', date: '2025-09-15', type: 'upload',
+                        slogan: 'Service through adventure',
+                        purpose: 'Serve humanity through adventure-based relief efforts.',
+                        venue: 'Buner, Lahore, Satluj, Multan',
+                        description: 'AAC volunteers joined 4x4 teams in rescue and relief.',
+                        images: imagesFor('flood_relief', 6) },
+                    { id: 'act31', name: 'World Tourism Day 2025 Celebration', date: '2025-09-27', type: 'upload',
+                        slogan: 'Tourism for a better tomorrow',
+                        purpose: 'Promote eco-tourism, adventure, and Alkhidmat’s national and global vision.',
+                        venue: 'Ghariyal Camp, Murree',
+                        description: '1,000 volunteers celebrated World Tourism Day at Ghariyal Camp.',
+                        images: imagesFor('wtd25', 6) },
+                    { id: 'act32', name: 'Leadership Adventure Camp', date: '2026-07-26', type: 'upcoming',
+                        slogan: 'Lead the way',
+                        purpose: 'Develop future leaders through adventure.', venue: 'Ayubia / Nathia Gali',
+                        description: 'A 3-day residential leadership camp.',
+                        images: imagesFor('leadership_camp', 6) },
+                    { id: 'act33', name: 'Independence Adventure Ride & Plantation', date: '2026-08-14',
+                        type: 'upcoming', slogan: 'Ride for freedom, plant for future',
+                        purpose: 'Celebrate Independence Day & promote environmental awareness.', venue: 'Lahore',
+                        description: 'A bike ride followed by plantation drive.',
+                        images: imagesFor('independence_ride26', 6) },
+                    { id: 'act34', name: 'Mega Plantation Adventure', date: '2026-09-15', type: 'upcoming',
+                        slogan: 'Climate action through adventure',
+                        purpose: 'Combine adventure with plantation for climate action.', venue: 'Lahore / Murree',
+                        description: 'Hiking combined with plantation of 5,000+ trees.',
+                        images: imagesFor('plantation26', 6) },
+                    { id: 'act35', name: 'Weekend Hiking Series', date: '2026-10-03', type: 'upcoming',
+                        slogan: 'Fitness & networking on trails',
+                        purpose: 'Promote fitness and networking through monthly hiking.',
+                        venue: 'Different Trails',
+                        description: 'Monthly hiking program featuring trail cleaning and photography.',
+                        images: imagesFor('hiking_series', 6) },
+                    { id: 'act36', name: 'Ring Road Awareness Ride', date: '2026-09-20', type: 'upcoming',
+                        slogan: 'Ride safe on Ring Road',
+                        purpose: 'Promote road safety awareness.', venue: 'Lahore Ring Road',
+                        description: 'An awareness ride with Ring Road Authority.',
+                        images: imagesFor('ring_road', 6) },
+                    { id: 'act37', name: 'City Traffic Police Workshop', date: '2026-09-27', type: 'upcoming',
+                        slogan: 'Traffic discipline saves lives',
+                        purpose: 'Provide road safety training.', venue: 'Lahore',
+                        description: 'A workshop with City Traffic Police.',
+                        images: imagesFor('traffic_workshop', 6) },
+                    { id: 'act38', name: 'Photography Workshop', date: '2026-10-18', type: 'upcoming',
+                        slogan: 'Frame the adventure',
+                        purpose: 'Build media capacity among volunteers.', venue: 'Lahore',
+                        description: 'Practical photography training covering DSLR and mobile photography.',
+                        images: imagesFor('photo_workshop26', 6) },
+                    { id: 'act39', name: 'Family Adventure Camp', date: '2026-10-31', type: 'upcoming',
+                        slogan: 'Adventure for the whole family',
+                        purpose: 'Strengthen volunteer families through adventure.', venue: 'Khanpur',
+                        description: 'A one-night family camp featuring camping, games, bonfire, and BBQ.',
+                        images: imagesFor('family_camp', 6) },
+                    { id: 'act40', name: 'Camping & Survival Camp', date: '2026-11-14', type: 'upcoming',
+                        slogan: 'Survive and thrive',
+                        purpose: 'Teach outdoor survival skills.', venue: 'Soon Valley',
+                        description: 'A 2-day survival camp teaching essential outdoor skills.',
+                        images: imagesFor('survival_camp', 6) },
+                    { id: 'act41', name: 'Rock Climbing & Rappelling', date: '2026-11-28', type: 'upcoming',
+                        slogan: 'Climb higher, conquer fears',
+                        purpose: 'Build physical confidence and technical skills.', venue: 'Kallar Kahar',
+                        description: 'Technical training in rock climbing and rappelling.',
+                        images: imagesFor('rock_climb', 6) },
+                    { id: 'act42', name: 'First Aid & Emergency Training', date: '2026-11-21', type: 'upcoming',
+                        slogan: 'Be the first responder',
+                        purpose: 'Train volunteers in life-saving skills.', venue: 'Lahore',
+                        description: 'CPR, bleeding control, and emergency response training.',
+                        images: imagesFor('first_aid', 6) },
+                    { id: 'act43', name: 'Navigation & GPS Workshop', date: '2026-12-05', type: 'upcoming',
+                        slogan: 'Never lose your way',
+                        purpose: 'Teach navigation and map-reading skills.', venue: 'Lahore',
+                        description: 'GPS, compass, and map-reading workshop.',
+                        images: imagesFor('navigation', 6) },
+                    { id: 'act44', name: 'Winter Snow Adventure', date: '2027-01-16', type: 'upcoming',
+                        slogan: 'Embrace the snow',
+                        purpose: 'Provide winter adventure experience.', venue: 'Murree',
+                        description: 'A snow hiking expedition for 70 volunteers.',
+                        images: imagesFor('snow_adventure', 6) },
+                    { id: 'act45', name: 'Snow Survival Training', date: '2027-01-30', type: 'upcoming',
+                        slogan: 'Survive the cold',
+                        purpose: 'Teach winter survival techniques.', venue: 'Murree',
+                        description: 'Winter survival training covering shelter building and fire making.',
+                        images: imagesFor('snow_survival', 6) },
+                    { id: 'act46', name: 'Cholistan Jeep Rally – Adventure Village', date: '2027-02-13',
+                        type: 'upcoming', slogan: 'Desert adventure village',
+                        purpose: 'Increase national visibility and public engagement.', venue: 'Bahawalpur',
+                        description: 'Alkhidmat Adventure Village at Cholistan Jeep Rally.',
+                        images: imagesFor('cholistan_village', 6) },
+                    { id: 'act47', name: 'Eco Tourism Awareness Seminar', date: '2027-02-27', type: 'upcoming',
+                        slogan: 'Travel responsibly',
+                        purpose: 'Promote environmental awareness through tourism.', venue: 'Lahore',
+                        description: 'A seminar with experts on responsible tourism.',
+                        images: imagesFor('eco_tourism', 6) },
+                    { id: 'act48', name: 'Cycling for Health Campaign', date: '2027-03-06', type: 'upcoming',
+                        slogan: 'Pedal for a healthy life',
+                        purpose: 'Promote fitness and healthy lifestyle.', venue: 'Lahore',
+                        description: 'A public cycling campaign to promote fitness.',
+                        images: imagesFor('cycling_health', 6) },
+                    { id: 'act49', name: 'River Crossing Training', date: '2027-04-10', type: 'upcoming',
+                        slogan: 'Master the currents',
+                        purpose: 'Teach water safety and river crossing skills.', venue: 'Khanpur',
+                        description: 'Practical river crossing training for 60 volunteers.',
+                        images: imagesFor('river_cross', 6) },
+                    { id: 'act50', name: 'Water Rescue Awareness', date: '2027-04-24', type: 'upcoming',
+                        slogan: 'Save lives on water',
+                        purpose: 'Promote disaster preparedness and water rescue.', venue: 'Khanpur',
+                        description: 'Rescue demonstrations and awareness sessions on water safety.',
+                        images: imagesFor('water_rescue', 6) },
+                    { id: 'act51', name: 'TDCP Heritage Tour', date: '2027-05-01', type: 'upcoming',
+                        slogan: 'Explore our heritage',
+                        purpose: 'Promote cultural and historical awareness.', venue: 'Lahore',
+                        description: 'A heritage tour featuring double-decker buses, museums, and forts.',
+                        images: imagesFor('tdcp_heritage', 6) },
+                    { id: 'act52', name: 'TDCP Eco Tour', date: '2027-05-15', type: 'upcoming',
+                        slogan: 'Eco-tourism for all',
+                        purpose: 'Promote eco-tourism and environmental education.',
+                        venue: 'Kallar Kahar / Hiran Minar',
+                        description: 'An educational eco-tour to Kallar Kahar and Hiran Minar.',
+                        images: imagesFor('tdcp_eco', 6) },
+                    { id: 'act53', name: 'Search & Rescue Workshop', date: '2027-05-29', type: 'upcoming',
+                        slogan: 'Be ready to rescue',
+                        purpose: 'Train volunteers in search and rescue techniques.', venue: 'Lahore',
+                        description: 'A practical SAR workshop for 80 volunteers.',
+                        images: imagesFor('sar_workshop', 6) },
+                    { id: 'act54', name: 'Adventure Photography Expedition', date: '2027-06-12', type: 'upcoming',
+                        slogan: 'Capture the wild',
+                        purpose: 'Develop media skills through outdoor photography.', venue: 'Hunza / Swat',
+                        description: 'An outdoor photography expedition to Hunza and Swat.',
+                        images: imagesFor('photo_expedition', 6) },
+                    { id: 'act55', name: 'Adventure Club Annual Summit', date: '2027-06-26', type: 'upcoming',
+                        slogan: 'Celebrate adventure',
+                        purpose: 'Recognize volunteers and plan for the future.', venue: 'Lahore',
+                        description: 'Annual gathering with awards, reports, and planning sessions.',
+                        images: imagesFor('annual_summit', 6) },
+                    { id: 'act56', name: 'Volunteer Recognition & Awards Night', date: '2027-06-30', type: 'upcoming',
+                        slogan: 'Honoring our heroes',
+                        purpose: 'Motivate and retain volunteers through recognition.', venue: 'Lahore',
+                        description: 'A ceremony to recognize volunteers with certificates and shields.',
+                        images: imagesFor('awards_night', 6) }
+                ];
+            }
+
+            // =====================================================================
+            //  STATE
+            // =====================================================================
+
+            let activitiesData = [];
+            let currentFilter = 'all';
+            let isAdmin = false;
+            let adminPassword = 'admin123';
+            let editingId = null;
+            let logoLeftData = null;
+            let logoRightData = null;
+            let syncInProgress = false;
+            let initialLoadDone = false;
+
+            // =====================================================================
+            //  HELPERS
+            // =====================================================================
+
+            function generateId() {
+                return 'act_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4);
+            }
+
+            function formatDate(dateStr) {
+                const d = new Date(dateStr + 'T00:00:00');
+                return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            }
+
+            function getFilteredData() {
+                if (currentFilter === 'upload') return activitiesData.filter(a => a.type === 'upload');
+                if (currentFilter === 'upcoming') return activitiesData.filter(a => a.type === 'upcoming');
+                return activitiesData;
+            }
+
+            function getActivityById(id) {
+                return activitiesData.find(a => a.id === id);
+            }
+
+            function getDefaultActivities() {
+                // Full list as defined above
+                return [...defaultActivities];
+            }
+
+            // =====================================================================
+            //  TOAST
+            // =====================================================================
+
+            let toastTimer = null;
+
+            function showToast(title, msg, type = 'info') {
+                const t = document.getElementById('toast');
+                t.className = 'toast ' + type;
+                t.querySelector('.toast-title').innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i> ${title}`;
+                t.querySelector('.toast-msg').textContent = msg;
+                t.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => t.classList.remove('show'), 4000);
+            }
+
+            // =====================================================================
+            //  FIREBASE SYNC
+            // =====================================================================
+
+            const { db, dataRef, set, onValue, get, child, ref } = window.__firebase;
+
+            function updateSyncStatus(online) {
+                const dot = document.getElementById('syncDot');
+                const label = document.getElementById('syncLabel');
+                if (online) {
+                    dot.className = 'dot';
+                    label.textContent = 'Synced';
+                } else {
+                    dot.className = 'dot offline';
+                    label.textContent = 'Offline';
+                }
+            }
+
+            // Push data to Firebase
+            async function pushToCloud() {
+                if (syncInProgress) return;
+                syncInProgress = true;
+                updateSyncStatus(false);
+                try {
+                    const payload = {
+                        activities: activitiesData,
+                        logoLeft: logoLeftData,
+                        logoRight: logoRightData,
+                        updatedAt: new Date().toISOString()
+                    };
+                    await set(dataRef, payload);
+                    updateSyncStatus(true);
+                    // Also save locally
+                    saveLocal();
+                    showToast('Synced', 'Data saved to cloud.', 'success');
+                } catch (err) {
+                    console.error('Sync error:', err);
+                    updateSyncStatus(false);
+                    showToast('Sync Error', 'Failed to save to cloud. Check console.', 'error');
+                } finally {
+                    syncInProgress = false;
+                }
+            }
+
+            // Load from Firebase
+            async function loadFromCloud() {
+                try {
+                    const snapshot = await get(dataRef);
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        if (data.activities && Array.isArray(data.activities)) {
+                            activitiesData = data.activities;
+                        } else {
+                            activitiesData = getDefaultActivities();
+                        }
+                        if (data.logoLeft) logoLeftData = data.logoLeft;
+                        if (data.logoRight) logoRightData = data.logoRight;
+                        saveLocal(); // cache
+                        updateSyncStatus(true);
+                        return true;
+                    } else {
+                        // No data in cloud, initialize with default
+                        activitiesData = getDefaultActivities();
+                        logoLeftData = null;
+                        logoRightData = null;
+                        // Push default to cloud
+                        await pushToCloud();
+                        return true;
+                    }
+                } catch (err) {
+                    console.warn('Failed to load from cloud, using local cache:', err);
+                    // Fallback to localStorage
+                    loadLocal();
+                    return false;
+                }
+            }
+
+            // Local storage helpers
+            function saveLocal() {
+                try {
+                    localStorage.setItem('aac_cloud_cache', JSON.stringify({
+                        activities: activitiesData,
+                        logoLeft: logoLeftData,
+                        logoRight: logoRightData
+                    }));
+                } catch (e) { /* ignore */ }
+            }
+
+            function loadLocal() {
+                try {
+                    const cached = localStorage.getItem('aac_cloud_cache');
+                    if (cached) {
+                        const data = JSON.parse(cached);
+                        if (data.activities) activitiesData = data.activities;
+                        if (data.logoLeft) logoLeftData = data.logoLeft;
+                        if (data.logoRight) logoRightData = data.logoRight;
+                        return true;
+                    }
+                } catch (e) { /* ignore */ }
+                return false;
+            }
+
+            // =====================================================================
+            //  RENDER FUNCTIONS
+            // =====================================================================
+
+            function renderHero() {
+                const wrapper = document.getElementById('heroWrapper');
+                const heroSeeds = [
+                    'mountain', 'peak', 'sunset', 'forest', 'river', 'desert', 'ocean',
+                    'valley', 'lake', 'glacier', 'cave', 'waterfall', 'cliff', 'dune',
+                    'jungle', 'snow', 'meadow', 'trail', 'summit', 'ridge', 'canyon', 'island', 'volcano', 'aurora'
+                ];
+                let html = '';
+                heroSeeds.forEach((seed, i) => {
+                    const imgUrl = `https://picsum.photos/seed/${seed}_hero/1600/900`;
+                    const title = i === 0 ? 'Alkhidmat Adventure Club' :
+                        i === 1 ? 'Serving Humanity through Adventure & Action' :
+                        i === 2 ? 'Explore. Engage. Empower.' :
+                        `Adventure Awaits #${i+1}`;
+                    const desc = i === 0 ? 'Presented by Alkhidmat Foundation Pakistan' :
+                        i === 1 ? 'Youth, Tourism, and Community Welfare' :
+                        'Join the journey of a lifetime.';
+                    html += `
+                    <div class="swiper-slide">
+                      <img src="${imgUrl}" alt="Hero ${i+1}" loading="lazy" />
+                      <div class="overlay">
+                        <h1>${i < 3 ? title : 'Adventure <span class="highlight">Spirit</span>'}</h1>
+                        <p>${desc}</p>
+                      </div>
+                    </div>
+                  `;
+                });
+                wrapper.innerHTML = html;
+                setTimeout(() => {
+                    if (window.heroSwiper) window.heroSwiper.destroy(true, true);
+                    window.heroSwiper = new Swiper('.heroSwiper', {
+                        loop: true,
+                        autoplay: { delay: 4000, disableOnInteraction: false },
+                        pagination: { el: '.swiper-pagination', clickable: true },
+                        navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+                        effect: 'fade',
+                        fadeEffect: { crossFade: true },
+                        speed: 800,
+                    });
+                }, 100);
+                updateLogos();
+            }
+
+            function updateLogos() {
+                const leftImg = document.getElementById('logoLeft');
+                const rightImg = document.getElementById('logoRight');
+                if (logoLeftData) {
+                    leftImg.src = logoLeftData;
+                    leftImg.style.display = 'block';
+                } else {
+                    leftImg.style.display = 'none';
+                }
+                if (logoRightData) {
+                    rightImg.src = logoRightData;
+                    rightImg.style.display = 'block';
+                } else {
+                    rightImg.style.display = 'none';
+                }
+            }
+
+            function renderActivities() {
+                const grid = document.getElementById('activityGrid');
+                const data = getFilteredData();
+                document.getElementById('activityCount').textContent = data.length + ' activities';
+
+                if (data.length === 0) {
+                    grid.innerHTML = `
+                    <div style="grid-column:1/-1;text-align:center;padding:60px 20px;opacity:0.4;">
+                      <i class="fas fa-calendar-times" style="font-size:3rem;display:block;margin-bottom:16px;"></i>
+                      <p>No activities found for this filter.</p>
+                    </div>
+                  `;
+                    return;
+                }
+
+                let html = '';
+                data.forEach(act => {
+                    const thumbImg = act.images && act.images.length > 0 ? act.images[0] :
+                        'https://picsum.photos/seed/default/600/400';
+                    const tagClass = act.type === 'upcoming' ? 'upcoming' : '';
+                    const tagLabel = act.type === 'upcoming' ? 'Upcoming' : 'Past';
+                    html += `
+                    <div class="activity-card" data-id="${act.id}" onclick="openDetail('${act.id}')">
+                      <img class="card-img" src="${thumbImg}" alt="${act.name}" loading="lazy" />
+                      <div class="card-body">
+                        <span class="card-tag ${tagClass}">${tagLabel}</span>
+                        <h3>${act.name}</h3>
+                        <div class="card-date"><i class="far fa-calendar-alt"></i> ${formatDate(act.date)}</div>
+                        ${act.slogan ? `<div class="card-slogan">“${act.slogan}”</div>` : ''}
+                      </div>
+                      <div class="admin-badge ${isAdmin ? 'show' : ''}"><i class="fas fa-lock"></i> Admin</div>
+                    </div>
+                  `;
+                });
+                grid.innerHTML = html;
+                document.getElementById('manageBtn').style.display = isAdmin ? 'flex' : 'none';
+            }
+
+            function openDetail(id) {
+                const act = getActivityById(id);
+                if (!act) { showToast('Error', 'Activity not found', 'error'); return; }
+
+                const modal = document.getElementById('detailModal');
+                const content = document.getElementById('modalContent');
+
+                const tagClass = act.type === 'upcoming' ? 'upcoming' : '';
+                const tagLabel = act.type === 'upcoming' ? 'Upcoming' : 'Past';
+
+                let sliderHtml = '';
+                if (act.images && act.images.length > 0) {
+                    const slides = act.images.map((url, i) =>
+                        `<div class="swiper-slide"><img src="${url}" alt="${act.name} ${i+1}" loading="lazy" /></div>`
+                    ).join('');
+                    sliderHtml = `
+                    <div class="modal-slider-wrap">
+                      <div class="swiper modalSwiper">
+                        <div class="swiper-wrapper">${slides}</div>
+                        <div class="swiper-button-next"></div>
+                        <div class="swiper-button-prev"></div>
+                        <div class="swiper-pagination"></div>
+                      </div>
+                    </div>
+                  `;
+                } else {
+                    sliderHtml =
+                        `<div style="padding:30px;text-align:center;opacity:0.4;background:rgba(255,255,255,0.03);border-radius:14px;">No images available</div>`;
+                }
+
+                content.innerHTML = `
+                  <h2 class="modal-title">${act.name}</h2>
+                  <div class="modal-sub">
+                    <span><i class="far fa-calendar-alt"></i> ${formatDate(act.date)}</span>
+                    <span class="tag ${tagClass}">${tagLabel}</span>
+                    ${act.venue ? `<span><i class="fas fa-map-marker-alt"></i> ${act.venue}</span>` : ''}
+                  </div>
+                  <div class="modal-detail-grid">
+                    ${act.slogan ? `<div class="detail-item"><span class="label">Slogan</span><span class="value"><i class="fas fa-quote-right"></i>${act.slogan}</span></div>` : ''}
+                    ${act.purpose ? `<div class="detail-item"><span class="label">Purpose</span><span class="value"><i class="fas fa-bullseye"></i>${act.purpose}</span></div>` : ''}
+                    ${act.venue ? `<div class="detail-item"><span class="label">Venue</span><span class="value"><i class="fas fa-map-pin"></i>${act.venue}</span></div>` : ''}
+                    <div class="detail-item"><span class="label">Date</span><span class="value"><i class="far fa-calendar-check"></i>${formatDate(act.date)}</span></div>
+                  </div>
+                  ${act.description ? `<div class="modal-desc"><strong>Description</strong><br>${act.description}</div>` : ''}
+                  ${sliderHtml}
+                `;
+
+                modal.classList.add('open');
+                document.body.style.overflow = 'hidden';
+
+                setTimeout(() => {
+                    if (window.modalSwiper) window.modalSwiper.destroy(true, true);
+                    if (act.images && act.images.length > 0) {
+                        window.modalSwiper = new Swiper('.modalSwiper', {
+                            loop: true,
+                            pagination: { el: '.swiper-pagination', clickable: true },
+                            navigation: { nextEl: '.swiper-button-next', prevEl: '.swiper-button-prev' },
+                            speed: 500,
+                            autoplay: { delay: 3500, disableOnInteraction: true },
+                        });
+                    }
+                }, 150);
+            }
+
+            function closeModal() {
+                const modal = document.getElementById('detailModal');
+                modal.classList.remove('open');
+                document.body.style.overflow = '';
+                if (window.modalSwiper) {
+                    window.modalSwiper.destroy(true, true);
+                    window.modalSwiper = null;
+                }
+            }
+
+            // =====================================================================
+            //  ADMIN: TOGGLE
+            // =====================================================================
+
+            function toggleAdmin() {
+                if (isAdmin) {
+                    isAdmin = false;
+                    document.getElementById('adminBadge').classList.add('hidden');
+                    document.getElementById('adminPanel').classList.remove('open');
+                    document.getElementById('manageBtn').style.display = 'none';
+                    document.getElementById('adminToggleBtn').classList.remove('active');
+                    showToast('Logged out', 'Admin mode disabled.', 'info');
+                    renderActivities();
+                    renderAdminList();
+                    return;
+                }
+
+                const pwd = prompt('Enter admin password:');
+                if (pwd === null) return;
+                if (pwd === adminPassword) {
+                    isAdmin = true;
+                    document.getElementById('adminBadge').classList.remove('hidden');
+                    document.getElementById('adminPanel').classList.add('open');
+                    document.getElementById('manageBtn').style.display = 'flex';
+                    document.getElementById('adminToggleBtn').classList.add('active');
+                    showToast('Welcome Admin', 'You can now manage activities and logos.', 'success');
+                    renderActivities();
+                    renderAdminList();
+                    if (logoLeftData) {
+                        document.getElementById('logoLeftPreview').src = logoLeftData;
+                        document.getElementById('logoLeftPreview').style.display = 'block';
+                    }
+                    if (logoRightData) {
+                        document.getElementById('logoRightPreview').src = logoRightData;
+                        document.getElementById('logoRightPreview').style.display = 'block';
+                    }
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    document.getElementById('manageBtn').classList.add('active');
+                } else {
+                    showToast('Access Denied', 'Incorrect password.', 'error');
+                }
+            }
+
+            // =====================================================================
+            //  ADMIN: CRUD
+            // =====================================================================
+
+            function editActivity(id) {
+                const act = getActivityById(id);
+                if (!act) return;
+                editingId = id;
+                document.getElementById('afEditId').value = id;
+                document.getElementById('afName').value = act.name;
+                document.getElementById('afDate').value = act.date;
+                document.getElementById('afType').value = act.type;
+                document.getElementById('afSlogan').value = act.slogan || '';
+                document.getElementById('afVenue').value = act.venue || '';
+                document.getElementById('afPurpose').value = act.purpose || '';
+                document.getElementById('afDesc').value = act.description || '';
+                document.getElementById('afImages').value = (act.images || []).join('\n');
+                document.getElementById('afDeleteBtn').style.display = 'inline-flex';
+                document.getElementById('afDeleteBtn').onclick = () => deleteActivity(id);
+                document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+                showToast('Editing', `Editing: ${act.name}`, 'info');
+            }
+
+            async function deleteActivity(id) {
+                if (!isAdmin) return;
+                if (!confirm('Are you sure you want to delete this activity?')) return;
+                activitiesData = activitiesData.filter(a => a.id !== id);
+                await pushToCloud();
+                renderAll();
+                if (editingId === id) resetAdminForm();
+                showToast('Deleted', 'Activity has been removed.', 'success');
+            }
+
+            function resetAdminForm() {
+                document.getElementById('afEditId').value = '';
+                document.getElementById('afName').value = '';
+                document.getElementById('afDate').value = '';
+                document.getElementById('afType').value = 'upload';
+                document.getElementById('afSlogan').value = '';
+                document.getElementById('afVenue').value = '';
+                document.getElementById('afPurpose').value = '';
+                document.getElementById('afDesc').value = '';
+                document.getElementById('afImages').value = '';
+                document.getElementById('afDeleteBtn').style.display = 'none';
+                editingId = null;
+            }
+
+            async function handleAdminSubmit(e) {
+                e.preventDefault();
+                if (!isAdmin) {
+                    showToast('Access Denied', 'Please login as admin first.', 'error');
+                    return;
+                }
+
+                const name = document.getElementById('afName').value.trim();
+                const date = document.getElementById('afDate').value;
+                const type = document.getElementById('afType').value;
+                const slogan = document.getElementById('afSlogan').value.trim();
+                const venue = document.getElementById('afVenue').value.trim();
+                const purpose = document.getElementById('afPurpose').value.trim();
+                const desc = document.getElementById('afDesc').value.trim();
+                const imagesRaw = document.getElementById('afImages').value.trim();
+                const editId = document.getElementById('afEditId').value;
+
+                if (!name || !date || !venue || !desc) {
+                    showToast('Missing Fields', 'Please fill in all required fields.', 'error');
+                    return;
+                }
+
+                const images = imagesRaw ? imagesRaw.split('\n').map(s => s.trim()).filter(s => s) : [];
+                if (images.length < 5) {
+                    showToast('Image Required', 'Please provide at least 5 image URLs.', 'error');
+                    return;
+                }
+
+                const activityData = { name, date, type, slogan, venue, purpose, description: desc, images };
+
+                if (editId) {
+                    const idx = activitiesData.findIndex(a => a.id === editId);
+                    if (idx === -1) { showToast('Error', 'Activity not found.', 'error'); return; }
+                    activitiesData[idx] = { ...activitiesData[idx], ...activityData };
+                    showToast('Updated', `"${name}" has been updated.`, 'success');
+                } else {
+                    const newAct = { id: generateId(), ...activityData };
+                    activitiesData.push(newAct);
+                    showToast('Added', `"${name}" has been added.`, 'success');
+                }
+
+                await pushToCloud();
+                renderAll();
+                resetAdminForm();
+                if (document.getElementById('adminPanel').classList.contains('open')) renderAdminList();
+            }
+
+            // =====================================================================
+            //  ADMIN: LOGO UPLOAD
+            // =====================================================================
+
+            function handleLogoUpload(inputId, previewId, storageKey) {
+                const input = document.getElementById(inputId);
+                const preview = document.getElementById(previewId);
+                input.addEventListener('change', async function(e) {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = async function(ev) {
+                        const dataUrl = ev.target.result;
+                        preview.src = dataUrl;
+                        preview.style.display = 'block';
+                        if (storageKey === 'left') {
+                            logoLeftData = dataUrl;
+                        } else {
+                            logoRightData = dataUrl;
+                        }
+                        await pushToCloud();
+                        updateLogos();
+                        showToast('Logo Updated', 'Logo has been uploaded and saved.', 'success');
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // =====================================================================
+            //  JSON EXPORT / IMPORT
+            // =====================================================================
+
+            function exportJSON() {
+                const payload = {
+                    activities: activitiesData,
+                    logoLeft: logoLeftData,
+                    logoRight: logoRightData,
+                    exportedAt: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'alkhidmat_data.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Exported', 'JSON file downloaded.', 'success');
+            }
+
+            async function importJSON(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (data.activities && Array.isArray(data.activities)) {
+                            activitiesData = data.activities;
+                            if (data.logoLeft) logoLeftData = data.logoLeft;
+                            if (data.logoRight) logoRightData = data.logoRight;
+                            await pushToCloud();
+                            renderAll();
+                            updateLogos();
+                            showToast('Imported', 'Data loaded from JSON and synced to cloud.', 'success');
+                        } else {
+                            showToast('Error', 'Invalid JSON format.', 'error');
+                        }
+                    } catch (err) {
+                        showToast('Error', 'Failed to parse JSON.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                event.target.value = '';
+            }
+
+            // =====================================================================
+            //  RENDER ADMIN LIST
+            // =====================================================================
+
+            function renderAdminList() {
+                const list = document.getElementById('adminList');
+                if (!isAdmin) {
+                    list.innerHTML = `<div style="opacity:0.4;padding:12px;">Login as admin to manage activities.</div>`;
+                    return;
+                }
+                if (activitiesData.length === 0) {
+                    list.innerHTML = `<div style="opacity:0.4;padding:12px;">No activities to manage.</div>`;
+                    return;
+                }
+                let html = '';
+                activitiesData.forEach(a => {
+                    html += `
+                    <div class="admin-list-item">
+                      <div class="info">
+                        <span class="name">${a.name}</span>
+                        <span class="date">${formatDate(a.date)} · ${a.type}</span>
+                      </div>
+                      <div class="actions">
+                        <button onclick="editActivity('${a.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="del" onclick="deleteActivity('${a.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                      </div>
+                    </div>
+                  `;
+                });
+                list.innerHTML = html;
+            }
+
+            // =====================================================================
+            //  RENDER ALL
+            // =====================================================================
+
+            function renderAll() {
+                renderActivities();
+                if (isAdmin) renderAdminList();
+                document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+                });
+            }
+
+            // =====================================================================
+            //  INIT
+            // =====================================================================
+
+            async function initApp() {
+                // Load from cloud first, fallback to local cache
+                await loadFromCloud();
+
+                renderHero();
+                currentFilter = 'all';
+                document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.filter === 'all');
+                });
+                renderAll();
+
+                // Filter buttons
+                document.querySelectorAll('.filter-btn[data-filter]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        if (this.id === 'manageBtn') {
+                            if (!isAdmin) { toggleAdmin(); return; }
+                            const panel = document.getElementById('adminPanel');
+                            panel.classList.toggle('open');
+                            if (panel.classList.contains('open')) renderAdminList();
+                            return;
+                        }
+                        currentFilter = this.dataset.filter;
+                        document.querySelectorAll('.filter-btn[data-filter]').forEach(b => b.classList.remove(
+                        'active'));
+                        this.classList.add('active');
+                        if (document.getElementById('adminPanel').classList.contains('open') && currentFilter !==
+                            'all') {
+                            document.getElementById('adminPanel').classList.remove('open');
+                        }
+                        renderAll();
+                    });
+                });
+
+                // Admin toggle (bottom)
+                document.getElementById('adminToggleBtn').addEventListener('click', toggleAdmin);
+
+                // Modal close
+                document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+                document.getElementById('detailModal').addEventListener('click', function(e) {
+                    if (e.target === this) closeModal();
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') closeModal();
+                });
+
+                // Admin form
+                document.getElementById('adminForm').addEventListener('submit', handleAdminSubmit);
+                document.getElementById('afCancelBtn').addEventListener('click', function() {
+                    resetAdminForm();
+                    showToast('Cancelled', 'Form has been reset.', 'info');
+                });
+
+                // Logo uploads
+                handleLogoUpload('logoLeftInput', 'logoLeftPreview', 'left');
+                handleLogoUpload('logoRightInput', 'logoRightPreview', 'right');
+
+                // Show previews if logos exist
+                if (logoLeftData) {
+                    document.getElementById('logoLeftPreview').src = logoLeftData;
+                    document.getElementById('logoLeftPreview').style.display = 'block';
+                }
+                if (logoRightData) {
+                    document.getElementById('logoRightPreview').src = logoRightData;
+                    document.getElementById('logoRightPreview').style.display = 'block';
+                }
+
+                // Make functions globally accessible
+                window.openDetail = openDetail;
+                window.closeModal = closeModal;
+                window.editActivity = editActivity;
+                window.deleteActivity = deleteActivity;
+                window.exportJSON = exportJSON;
+                window.importJSON = importJSON;
+                window.toggleAdmin = toggleAdmin;
+
+                // Show welcome
+                setTimeout(() => {
+                    showToast('Connected', 'Dashboard synced with cloud.', 'success');
+                }, 800);
+
+                console.log('🚀 Cloud Dashboard ready. Activities:', activitiesData.length);
+            }
+
+            // Start after Firebase init
+            initApp();
+        } // end initApp
+    </script>
+</body>
+</html>
